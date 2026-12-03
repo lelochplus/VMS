@@ -4,7 +4,7 @@
 // - LED0 nháy ~1,6 Hz: bitstream đã nạp, xung nhịp chạy
 // - Gỡ lỗi (LED sáng khi chân ở mức 0): LED1 = CPU trap, LED2 = đang reset, LED3 = UART vừa gửi
 module tangnano20k_top #(
-    parameter BTN_ACTIVE_HIGH = 1
+    parameter BTN_ACTIVE_HIGH = 0
 ) (
     input  wire clk, btn_s1,
     output wire uart_tx, led0,
