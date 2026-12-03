@@ -15,9 +15,9 @@ SoC gồm lõi PicoRV32 (RV32I), bus Wishbone dùng chung cho hai master (CPU, D
 | `tb/tb_fpga.v` | Mô phỏng đúng top FPGA ở 27 MHz |
 | `sw/` | `start.S` (reset, vector ngắt), `link.ld` (RAM 8 KB), `main.c` (DMA, ngắt, chạy đồng thời, đo N = 16…256) |
 | `fpga/` | `tangnano20k_top.v` (reset, LED gỡ lỗi), `tangnano20k.cst` |
-| `openlane/` | Cấu hình LibreLane: `dma_ctrl`, `soc_core`, `soc_core_nodma` |
-| `scripts/` | `gtkw_t5.py` (mở GTKWave đúng ca T5), `asic_metrics.py`, `layout_shot.py` |
-| `docs/` | Ảnh layout |
+| `openlane/` | Cấu hình LibreLane: `dma_ctrl`, `soc_core` (mặc định), `soc_core_fix`, `soc_core_fix2`, `soc_core_fix3` (cấu hình cuối), `soc_core_nodma`, `soc_core_p20`/`p22` (khảo sát chu kỳ) |
+| `scripts/` | `step.py` (chạy LibreLane từng step, báo cáo sau mỗi step), `stage_report.py` (báo cáo từng giai đoạn), `asic_metrics.py`, `layout_shot.py`, `render_chip.py` (ảnh layout), `gtkw_t5.py` (mở GTKWave đúng ca T5) |
+| `docs/` | `flow/` báo cáo 6 giai đoạn, `steps/` báo cáo từng step (do `step.py` sinh ra), ảnh layout |
 | `lint.vlt` | Các cảnh báo Verilator được miễn có chủ đích |
 
 ## Cài đặt
@@ -43,6 +43,8 @@ make prog                     # nạp vào SRAM của FPGA (mất khi rút đi�
 openFPGALoader -b tangnano20k -f fpga/soc.fs                            # ghi vào flash
 picocom -b 115200 --imap lfcrlf /dev/ttyUSB1                            # xem UART, bấm S1 để chạy lại
 librelane --dockerized openlane/soc_core.json                           # RTL -> GDSII, chạy trong terminal thật
+librelane --dockerized --run-tag fix3 openlane/soc_core_fix3.json      # bản cuối, tạo netlist cho make sim-gl
+python3 scripts/step.py                                                # chạy từng step một, ghi docs/steps/ (list, view N, report N)
 klayout -l $(find ~/.volare -name sky130A.lyp | head -1) openlane/runs/<run>/final/gds/soc_core.gds
 ```
 
@@ -102,7 +104,7 @@ LibreLane 3.0.16, Sky130A, `soc_core` (không gồm RAM), chu kỳ 25 ns, lần 
 | Diện tích die | 231.279 µm² | 250.587 µm² | +8,3% |
 | Số standard cell | 15.037 | 16.298 | +1.261 |
 | Flip-flop | 1.975 | 2.119 | +144 |
-| Công suất (ước lượng) | 11,6 mW | 13,0 mW | +1,3 mW |
+| Công suất (corner ff) | 11,6 mW | 13,0 mW | +1,3 mW |
 | Setup / hold slack (corner xấu nhất) | −0,95 / +0,108 ns | +1,52 / +0,102 ns | |
 | DRC / LVS / antenna | Đạt | Đạt | |
 
